@@ -14,6 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         php-version: ["8.2", "8.3", "8.4", "8.5", "8.6"]
+        symfony-version: ["6.4", "7.4", "8.2"]
 
     steps:
       - name: Checkout code
@@ -32,11 +33,16 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-php-${{ matrix.php-version }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-php-${{ matrix.php-version }}-composer-
+          key: ${{ runner.os }}-php-${{ matrix.php-version }}-symfony-${{ matrix.symfony-version }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-php-${{ matrix.php-version }}-symfony-${{ matrix.symfony-version }}-composer-
 
       - name: Install Composer dependencies
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+        run: |
+          args=""
+          for pkg in console http-kernel dependency-injection filesystem framework-bundle yaml; do
+            args="$args --with symfony/$pkg:${{ matrix.symfony-version }}.*"
+          done
+          composer update $args --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Coding standards
         run: make check
