@@ -85,20 +85,20 @@ class AnalyseCommand extends Command
                 $io->error('Graph option requires setting output folder');
 
                 return Command::FAILURE;
-            } else {
-                $outputPathOption = HelperService::cleanPath($outputPathOption);
-
-                try {
-                    // Ensure $outputPath exists, create it if it doesn't
-                    if (!$this->filesystem->exists($outputPathOption)) {
-                        $this->filesystem->mkdir($outputPathOption);
-                    }
-                } catch (IOExceptionInterface $e) {
-                    $io->error("Can't create folder: " . $e->getMessage());
-
-                    return Command::FAILURE;
-                }
             }
+            $outputPathOption = HelperService::cleanPath($outputPathOption);
+
+            try {
+                // Ensure $outputPath exists, create it if it doesn't
+                if (!$this->filesystem->exists($outputPathOption)) {
+                    $this->filesystem->mkdir($outputPathOption);
+                }
+            } catch (IOExceptionInterface $e) {
+                $io->error("Can't create folder: " . $e->getMessage());
+
+                return Command::FAILURE;
+            }
+
         }
 
         $entitiesToAnalyze = $entitiesOption ? explode(',', $entitiesOption) : [];
